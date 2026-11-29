@@ -23,5 +23,4 @@ func Load() {
 	if err := envconfig.Process("APP", &Root); err != nil {
 		log.Fatal(err)
 	}
-
 }
