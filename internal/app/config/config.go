@@ -18,7 +18,6 @@ type Config struct {
 var Root Config
 
 func Load() {
-	// TODO: Реализуйте загрузку конфигурации
 	_ = godotenv.Load()
 	if err := envconfig.Process("APP", &Root); err != nil {
 		log.Fatal(err)
