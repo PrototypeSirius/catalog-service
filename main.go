@@ -14,7 +14,7 @@ func main() {
 	hHealth := rhealth.NewHandler()
 
 	httpServer := rprocessor.NewHTTP(hHealth, cfg.Processor.WebServer)
-	if err := httpServer.ServerRun(); err != nil {
+	if err := httpServer.Serve(); err != nil {
 		log.Fatalf("HTTP server failed: %v", err)
 	}
 }

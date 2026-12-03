@@ -20,14 +20,24 @@ func NewHTTP(hHealth rhandler.Health, cfg section.ProcessorWebServer) *httpProc 
 	r := mux.NewRouter()
 	r.NotFoundHandler = http.HandlerFunc(handlerNotFound)
 	vGenericRegHealthCheck(r, hHealth)
-	_ = r.Walk(walkRouter)
+	_ = r.Walk(WalkRouter)
 	p := httpProc{addr: fmt.Sprintf(":%d", cfg.ListenPort)}
 	p.server.Addr = p.addr
 	p.server.Handler = r
 	return &p
 }
 
-func (p *httpProc) ServerRun() error {
-	log.Printf("Strting HTTP server on %s", p.addr)
+func (p *httpProc) Serve() error {
+	log.Printf("Starting HTTP server on %s", p.addr)
 	return p.server.ListenAndServe()
+}
+
+func WalkRouter(route *mux.Route, router *mux.Router, ancestors []*mux.Route) error {
+	methods, _ := route.GetMethods()
+	path, _ := route.GetPathTemplate()
+	if path == "" || methods == nil {
+		return nil
+	}
+	log.Printf("%v %s", methods, path)
+	return nil
 }
