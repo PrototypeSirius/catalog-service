@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"log"
 	"net/url"
 	"strconv"
 	"time"
@@ -42,6 +43,7 @@ func NewClient(ctx context.Context, cfg section.RepositoryPostgres) (*Client, er
 	parm.Add("sslmode", "disable")
 	u.RawQuery = parm.Encode()
 	dsn := u.String()
+	log.Printf("PostgreSQL timeouts: read=%v, write=%v", cfg.ReadTimeout, cfg.WriteTimeout)
 
 	sqlDB := sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(dsn), pgdriver.WithReadTimeout(cfg.ReadTimeout), pgdriver.WithWriteTimeout(cfg.WriteTimeout)))
 	sqlDB.SetMaxOpenConns(10)
@@ -55,6 +57,7 @@ func NewClient(ctx context.Context, cfg section.RepositoryPostgres) (*Client, er
 	}
 
 	return &Client{
+		_bunDB:   db,
 		rawBunDB: db,
 		cfg:      cfg,
 	}, nil
@@ -81,19 +84,19 @@ func (c *Client) Migrate(ctx context.Context) (oldVer, newVer int64, err error) 
 		return 0, 0, fmt.Errorf("failed to get applied migrations: %w", err)
 	}
 
-	oldVer = CheckingNewVersion(0, applied)
+	oldVer = currentVersion(0, applied)
 
 	appliedMigrations, err := migrator.Migrate(ctx)
 	if err != nil {
-		return 0, 0, fmt.Errorf("filed to apply migrations: %w", err)
+		return 0, 0, fmt.Errorf("failed to apply migrations: %w", err)
 	}
 
-	newVer = CheckingNewVersion(oldVer, appliedMigrations.Migrations)
+	newVer = currentVersion(oldVer, appliedMigrations.Migrations)
 
 	return oldVer, newVer, nil
 }
 
-func CheckingNewVersion(oldVersion int64, mg migrate.MigrationSlice) int64 {
+func currentVersion(oldVersion int64, mg migrate.MigrationSlice) int64 {
 	for _, m := range mg {
 		version, _ := strconv.ParseInt(m.Name, 10, 64)
 		if version > oldVersion {
