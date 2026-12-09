@@ -6,9 +6,6 @@
 # Логи:      docker compose logs -f
 
 services:
-  # ---------------------------------------------------------------------------- #
-  # PostgreSQL
-  # ---------------------------------------------------------------------------- #
   postgres:
     container_name: "catalog-postgres"
     image: "postgres:16-alpine"
