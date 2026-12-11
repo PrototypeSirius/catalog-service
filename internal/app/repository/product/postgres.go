@@ -24,10 +24,6 @@ func NewRepoFromPostgres(client *rcpostgres.Client) repository.Product {
 }
 
 func (r *repoPg) Create(ctx context.Context, product entity.Product) error {
-	dupl, _ := r.List(ctx, &product.NAME, &product.GUID)
-	if len(dupl) > 0 {
-		return entity.ErrAlreadyExists
-	}
 	if _, err := r.NewInsert().Model(&product).Exec(ctx); err != nil {
 		return err
 	}

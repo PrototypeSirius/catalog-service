@@ -23,10 +23,6 @@ func NewRepoFromPostgres(client *rcpostgres.Client) repository.Category {
 }
 
 func (r *repoPg) Create(ctx context.Context, category entity.Category) error {
-	dupl, _ := r.List(ctx, &category.NAME)
-	if len(dupl) > 0 {
-		return entity.ErrAlreadyExists
-	}
 	if _, err := r.NewInsert().Model(&category).Exec(ctx); err != nil {
 		return err
 	}
