@@ -60,13 +60,15 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestCate
 		return entity.Category{}, entity.ErrNotFound
 	}
 	oldCategory := categories[0]
-	existing, err := s.repoCategory.List(ctx, &req.Name)
-	if err != nil {
-		return entity.Category{}, err
-	}
-	for _, c := range existing {
-		if c.Guid != guid {
-			return entity.Category{}, entity.ErrAlreadyExists
+	if req.Name != "" {
+		existing, err := s.repoCategory.List(ctx, &req.Name)
+		if err != nil {
+			return entity.Category{}, err
+		}
+		for _, c := range existing {
+			if c.Guid != guid {
+				return entity.Category{}, entity.ErrAlreadyExists
+			}
 		}
 	}
 
@@ -74,9 +76,12 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestCate
 	updatedCategory := entity.Category{
 		ID:        oldCategory.ID,
 		Guid:      guid,
-		Name:      req.Name,
+		Name:      oldCategory.Name,
 		CreatedAt: oldCategory.CreatedAt,
 		UpdatedAt: now,
+	}
+	if req.Name != "" {
+		updatedCategory.Name = req.Name
 	}
 	if err := s.repoCategory.Update(ctx, updatedCategory); err != nil {
 		return entity.Category{}, err

@@ -95,13 +95,26 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestProd
 	updatedProduct := entity.Product{
 		ID:           oldProduct.ID,
 		Guid:         guid,
-		Name:         req.Name,
-		Description:  req.Description,
-		Price:        req.Price,
-		CategoryGuid: req.CategoryGUID,
+		Name:         oldProduct.Name,
+		Description:  oldProduct.Description,
+		Price:        oldProduct.Price,
+		CategoryGuid: oldProduct.CategoryGuid,
 		CreatedAt:    oldProduct.CreatedAt,
 		UpdatedAt:    now,
 	}
+	if req.Name != "" {
+		updatedProduct.Name = req.Name
+	}
+	if req.Description != nil {
+		updatedProduct.Description = req.Description
+	}
+	if req.Price > 0 {
+		updatedProduct.Price = req.Price
+	}
+	if !req.CategoryGUID.IsNil() {
+		updatedProduct.CategoryGuid = req.CategoryGUID
+	}
+
 	if err := s.repoProduct.Update(ctx, updatedProduct); err != nil {
 		return entity.Product{}, err
 	}
