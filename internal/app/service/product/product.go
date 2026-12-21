@@ -70,7 +70,7 @@ func (s *srv) Update(ctx context.Context, guid uuid.UUID, req entity.RequestProd
 	}
 
 	if req.Name != "" {
-		existing, err := s.repoProduct.List(ctx, &req.Name, &req.CategoryGUID)
+		existing, err := s.repoProduct.List(ctx, &req.Name, nil)
 		if err != nil {
 			return entity.Product{}, err
 		}
