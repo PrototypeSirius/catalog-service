@@ -59,7 +59,7 @@ func (r *repoPg) Delete(ctx context.Context, guid uuid.UUID) error {
 	return rcpostgres.DeleteErr(err)
 }
 
-func (r *repoPg) List(ctx context.Context, name *string, categoryGUID *uuid.UUID) ([]entity.Product, error) {
+func (r *repoPg) List(ctx context.Context, name *string, categoryGUID *uuid.UUID, minPrice, maxPrice *int64) ([]entity.Product, error) {
 	products := []entity.Product{}
 	req := r.NewSelect().Model(&products)
 	if name != nil {
@@ -67,6 +67,12 @@ func (r *repoPg) List(ctx context.Context, name *string, categoryGUID *uuid.UUID
 	}
 	if categoryGUID != nil {
 		req.Where("category_guid = ?", *categoryGUID)
+	}
+	if minPrice != nil {
+		req.Where("price >= ?", *minPrice)
+	}
+	if maxPrice != nil {
+		req.Where("price <= ?", *maxPrice)
 	}
 
 	if err := req.Scan(ctx); err != nil {
